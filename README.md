@@ -19,7 +19,8 @@ It works with YouTube, TikTok, X/Twitter and Instagram, plus
 On the server, with Docker and the compose plugin installed:
 
 ```bash
-# 1. copy this folder to the server, then:
+# 1. get the code
+git clone https://github.com/shayan-fallah/zen-downloader.git
 cd zen-downloader
 cp .env.example .env
 nano .env            # set BOT_TOKEN (from @BotFather) and ALLOWED_USER_IDS
@@ -104,11 +105,10 @@ Ubuntu 22.04, the script downloads a private Python 3.12 for the bot and leaves 
 Python alone.
 
 ```bash
-# from your computer: copy the project to the server
-scp -r zen-downloader user@your-server:~
-
 # on the server
-cd ~/zen-downloader
+sudo apt install -y git
+git clone https://github.com/shayan-fallah/zen-downloader.git
+cd zen-downloader
 sudo ./deploy/install.sh
 sudo nano /opt/zen-downloader/.env          # set BOT_TOKEN and ALLOWED_USER_IDS
 sudo systemctl restart zen-downloader
@@ -120,7 +120,7 @@ journalctl -u zen-downloader -f             # watch the logs
 | Logs | `journalctl -u zen-downloader -f` |
 | Restart (also updates yt-dlp) | `sudo systemctl restart zen-downloader` |
 | Stop / start | `sudo systemctl stop zen-downloader` / `start` |
-| Update the code | copy the new folder over, then `sudo ./deploy/install.sh` again (keeps `.env`) |
+| Update the code | `cd ~/zen-downloader && git pull && sudo ./deploy/install.sh` (keeps `.env`) |
 | Cookies | put the file at `/opt/zen-downloader/config/cookies.txt`, set `COOKIES_FILE=/opt/zen-downloader/config/cookies.txt` in `.env`, restart |
 
 The 2 GB mode needs the telegram-bot-api server. Without Docker you would have to compile it

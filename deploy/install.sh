@@ -74,6 +74,7 @@ fi
 chown -R "$APP_USER:$APP_USER" "$APP_DIR"
 
 log "Installing Python dependencies (takes a minute)…"
+cd "$APP_DIR"   # the zen user may not be able to read the folder we were started from
 # Recreate the venv if it was built with a Python that's too old.
 if [ -x "$APP_DIR/.venv/bin/python" ] \
     && ! "$APP_DIR/.venv/bin/python" -c 'import sys; sys.exit(sys.version_info < (3, 11))'; then
@@ -82,7 +83,7 @@ fi
 if [ ! -x "$APP_DIR/.venv/bin/python" ]; then
     if [ "$USE_UV" = 1 ]; then
         runuser -u "$APP_USER" -- env UV_PYTHON_INSTALL_DIR="$APP_DIR/.python" UV_CACHE_DIR="$APP_DIR/.cache/uv" \
-            uv venv --quiet --seed --python 3.12 "$APP_DIR/.venv"
+            uv venv --no-config --quiet --seed --python 3.12 "$APP_DIR/.venv"
     else
         runuser -u "$APP_USER" -- python3 -m venv "$APP_DIR/.venv"
     fi
