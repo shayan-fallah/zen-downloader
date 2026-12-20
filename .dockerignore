@@ -1,0 +1,10 @@
+.env
+config/
+.git/
+__pycache__/
+*.pyc
+.venv/
+venv/
+downloads/
+README.md
+deploy/

@@ -1,0 +1,34 @@
+# Optional: self-hosted Telegram Bot API server, raising the upload limit
+# from 50 MB to 2 GB. Use together with docker-compose.yml:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.local-api.yml up -d --build
+#
+# Needs TELEGRAM_API_ID / TELEGRAM_API_HASH in .env (from https://my.telegram.org).
+# Before the first start, log the bot out of the cloud API once — see README.
+
+services:
+  telegram-bot-api:
+    image: aiogram/telegram-bot-api:latest
+    restart: unless-stopped
+    environment:
+      TELEGRAM_API_ID: ${TELEGRAM_API_ID:?set TELEGRAM_API_ID in .env}
+      TELEGRAM_API_HASH: ${TELEGRAM_API_HASH:?set TELEGRAM_API_HASH in .env}
+      TELEGRAM_LOCAL: "1"
+    volumes:
+      - telegram-bot-api-data:/var/lib/telegram-bot-api
+      # Same path as in the bot container: files are passed as file:// URIs.
+      - downloads:/data/downloads:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  bot:
+    environment:
+      LOCAL_API_URL: http://telegram-bot-api:8081
+    depends_on:
+      - telegram-bot-api
+
+volumes:
+  telegram-bot-api-data:

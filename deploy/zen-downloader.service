@@ -1,0 +1,29 @@
+# systemd unit for running without Docker. Installed by deploy/install.sh.
+[Unit]
+Description=Zen Downloader Telegram bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=zen
+WorkingDirectory=/opt/zen-downloader
+Environment=DOWNLOAD_DIR=/opt/zen-downloader/downloads
+EnvironmentFile=/opt/zen-downloader/.env
+# Keep yt-dlp fresh on every (re)start; delete this line to disable.
+ExecStartPre=-/opt/zen-downloader/.venv/bin/pip install --quiet --upgrade yt-dlp[default,curl-cffi] gallery-dl
+ExecStart=/opt/zen-downloader/.venv/bin/python -m bot
+TimeoutStartSec=300
+Restart=always
+RestartSec=5
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+# Uncomment to cap memory on a small server:
+# MemoryMax=800M
+
+[Install]
+WantedBy=multi-user.target

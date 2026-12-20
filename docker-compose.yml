@@ -1,0 +1,18 @@
+services:
+  bot:
+    build: .
+    image: zen-downloader
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - downloads:/data/downloads
+      # Put cookies.txt in ./config and set COOKIES_FILE=/config/cookies.txt
+      - ./config:/config:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  downloads:
